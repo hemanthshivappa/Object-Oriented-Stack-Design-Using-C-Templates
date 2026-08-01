@@ -1,5 +1,6 @@
 #include<iostream>
 #include<cstring>
+#include<cstdio>
 using namespace std;
 class strin{
 char *n;
@@ -139,10 +140,27 @@ return out;
 }
 istream& operator>>(istream &in,strin &a)
 {
-a.n=new char[100];
-in>>a.n;
+FILE *fp;
+char ch;
+fp=fopen("data","w+");
+while(1)
+{
+in.get(ch);
+if(ch=='\n')
+break;
+fputc(ch,fp);
+}
+int m=ftell(fp),i=0;
+a.n=new char[m+1];
+rewind(fp);
+while((ch=fgetc(fp))!=-1)
+a.n[i++]=ch;
+a.n[i]=0;
+remove("data");
+fclose(fp);
 return in;
 }
+
 strin * mystrrev(strin &a)
 {
 int i,j;
