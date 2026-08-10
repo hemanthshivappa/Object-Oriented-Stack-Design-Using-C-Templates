@@ -1,100 +1,56 @@
+#include<lpc21xx.h>
 #include "header.h"
-#define sw1 ((IOPIN0>>14)&1)
-#define sw2 ((IOPIN0>>15)&1)
-#define sw3 ((IOPIN0>>16)&1)
-//#define sw1 ((IOPINSEL0>>17)&1)
-#define BIT ((IOPIN0>>4)&1)
-#define LED1 17
-#define LED2 18
-unsigned char buf,flag,flag1;
-extern int c;
-unsigned char inactive =0;
-main()
+#define PIR ((IOPIN0>>6)&1)
+#define FLAME ((IOPIN0>>5)&1)
+int main()
 {
- IODIR0|=3<<17;
- IOSET0=3<<17;
-  uart0_init(9600);
-  lcd_init();
-  config();
-  configt( );
-  lcd_string("AI USER MONITOR");
-    lcd_string("BLUETOOTH CONNECTED\r\n");
-   uart0_string("1.sw1:login\r\n 2.sw2:Monitor\r\n 3.sw3:status \r\n 4.sw4:logout");
- while(1)
- {
-//  if(flag1==1)
-//    uart0_string("uaser not active for 10 seconds");
- if(c>=10 && inactive ==0)
+unsigned int adc_out;
+float vout,temp;
+int flag=0;
+adc_init();
+uart0_init(9600);
+IODIR0=1<<4;
+IOSET0=1<<4;
+while(1)
 {
-inactive=1;
-uart0_string("\n\rinactive");
-}
-
-  if(flag==1){
-	flag=0;
-	c=0;
-	inactive=0;
-		   switch(buf)
-	   {
-	     case '1': IOCLR0=1<<LED1;
-		           uart0_string("LOGIN");
-				   break;
-		case '2': IOSET0=1<<LED1;
-		           uart0_string("MONITOR");
-				   break;
-	    case '3':  IOCLR0=1<<LED2;
-		           uart0_string("STATUS");
-				   break;
-		case '4':	IOSET0=1<<LED2;
-		           uart0_string("LOGOUT");
-				   break; 
-	   
+adc_out=adc_read(2);
+//uart0_int(adc_out);
+uart0_string("\r\n");
+vout=(adc_out*3.3)/1023;
+temp=(vout-0.5)/0.01;
+uart0_float(temp);
+delay_ms(1000);
+uart0_string("\r\n");
+if(temp<40)
+uart0_string("NORMAL TEMP\r\n");
+else
+  uart0_string("NOT NORMAL TEMP\r\n");
+if(PIR)
+{
+  uart0_string("WORKER DETECTED\r\n");
+  }
+else  {
+    flag=1;
+  	uart0_string("WORKER NOT DETECTED\r\n");
+	}
+if(FLAME)
+{
+	   uart0_string("NO FLAME DETECTED\r\n");
 	   }
-	   IOSET0=3<<17;
-	   if(flag==0)
-	     uart0_string("\r\nuser inactive\r\n");
-	   }
-
-else{
-	
-IOSET0=3<<17;
-
- if(sw1==0){
-            flag1=0;
-				c=0;
-	           inactive=0;
-           IOCLR0=1<<LED1;
-		   delay_ms(1000);
-           lcd_string("LOGIN\r\n");
-		 uart0_string("LOGIN\r\n");
-		   }
-		   
-  if(sw2==0){
-           	 flag1=0;
-			 	c=0;
-	inactive=0;
-           IOSET0=1<<LED1;
-		   delay_ms(1000);
-           lcd_string("MONITOR\r\n");
-		 uart0_string("MONITOR\r\n");
-		   }
-		   
-  if(sw3==0){
-  	       flag1=0;
-		   	c=0;
-	inactive=0;
-           IOCLR0=1<<LED2;
-		   delay_ms(1000);
-           lcd_string("STATUS\r\n");
-			 uart0_string("STATUS\r\n");
-		   }
-		  
-  /*if(sw4==0){	
-           IOCLR0=1<<LED1;
-           lcd_string("LOGOUT");
-		   }*/
-
+else	{
+flag=1;
+     uart0_string("FLAME DETECTED\r\n");
+	 }
+	 if(flag)
+	 {
+	 uart0_string("NOT SAFE\r\n");
+	 IOSET0=1<<21;
+	 IOCLR0=1<<4;
+	 }
+	 else{
+	   uart0_string("SAFE\r\n");
+	 IOSET0=1<<4;
+	 IOCLR0=1<<21;
+	 }
 }
-
- }
- }
+}
