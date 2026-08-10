@@ -1,6 +1,5 @@
-#include "header.h"
-void delay_ms(unsigned int ms)
-{
+#include<lpc21xx.h>
+void delay_ms(unsigned int ms){
 T0PR=15000-1;
 T0PC=0;
 T0TC=0;
