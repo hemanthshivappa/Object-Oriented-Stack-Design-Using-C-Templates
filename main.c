@@ -1,32 +1,100 @@
-#include<lpc21xx.h>
 #include "header.h"
-#define RDR (U0LSR&1)
-
-int main()
+#define sw1 ((IOPIN0>>14)&1)
+#define sw2 ((IOPIN0>>15)&1)
+#define sw3 ((IOPIN0>>16)&1)
+//#define sw1 ((IOPINSEL0>>17)&1)
+#define BIT ((IOPIN0>>4)&1)
+#define LED1 17
+#define LED2 18
+unsigned char buf,flag,flag1;
+extern int c;
+unsigned char inactive =0;
+main()
 {
-s32 op;
-s32 a[4]={1,2,3,4};
-uart0_init(9600);
-lcd_init();
-while(1)
+ IODIR0|=3<<17;
+ IOSET0=3<<17;
+  uart0_init(9600);
+  lcd_init();
+  config();
+  configt( );
+  lcd_string("AI USER MONITOR");
+    lcd_string("BLUETOOTH CONNECTED\r\n");
+   uart0_string("1.sw1:login\r\n 2.sw2:Monitor\r\n 3.sw3:status \r\n 4.sw4:logout");
+ while(1)
+ {
+//  if(flag1==1)
+//    uart0_string("uaser not active for 10 seconds");
+ if(c>=10 && inactive ==0)
 {
-uart0_tx_string("enter question like to answer\r\n");
-while(RDR==0);
-op=U0RBR;			   
-switch(op)
-{
-case '1':uart0_tx_string("1.is UART _____\r\n a.serial\r\nb.parallel\r\nc.both\r\nd.non of the above\r\n");
-       				 func_of1(a[0]);break;
-case '2':uart0_tx_string("2.How many wires are minly required\r\na.2\r\nb.3\r\nc.1\r\nd.4\r\n");
-                      func_of1(a[1]);break;
-case '3':uart0_tx_string("3.Which is used to transimit data from device\r\na.Rx\r\nb.CLK\r\nc.Tx\r\nd.Non of the above\r\n");
-                      func_of1(a[2]);break;
-case '4':uart0_tx_string("2.Clock line  required _____\r\na.true\r\nb.false\r\n");
-                      func_of1(a[1]);break;
-case '5':uart0_tx_string("2.First bit in UART is \r\na.start\r\nb.data\r\nc.recevie\r\nd.stop\r\n");
-                      func_of1(a[0]);break;
+inactive=1;
+uart0_string("\n\rinactive");
 }
+
+  if(flag==1){
+	flag=0;
+	c=0;
+	inactive=0;
+		   switch(buf)
+	   {
+	     case '1': IOCLR0=1<<LED1;
+		           uart0_string("LOGIN");
+				   break;
+		case '2': IOSET0=1<<LED1;
+		           uart0_string("MONITOR");
+				   break;
+	    case '3':  IOCLR0=1<<LED2;
+		           uart0_string("STATUS");
+				   break;
+		case '4':	IOSET0=1<<LED2;
+		           uart0_string("LOGOUT");
+				   break; 
+	   
+	   }
+	   IOSET0=3<<17;
+	   if(flag==0)
+	     uart0_string("\r\nuser inactive\r\n");
+	   }
+
+else{
+	
+IOSET0=3<<17;
+
+ if(sw1==0){
+            flag1=0;
+				c=0;
+	           inactive=0;
+           IOCLR0=1<<LED1;
+		   delay_ms(1000);
+           lcd_string("LOGIN\r\n");
+		 uart0_string("LOGIN\r\n");
+		   }
+		   
+  if(sw2==0){
+           	 flag1=0;
+			 	c=0;
+	inactive=0;
+           IOSET0=1<<LED1;
+		   delay_ms(1000);
+           lcd_string("MONITOR\r\n");
+		 uart0_string("MONITOR\r\n");
+		   }
+		   
+  if(sw3==0){
+  	       flag1=0;
+		   	c=0;
+	inactive=0;
+           IOCLR0=1<<LED2;
+		   delay_ms(1000);
+           lcd_string("STATUS\r\n");
+			 uart0_string("STATUS\r\n");
+		   }
+		  
+  /*if(sw4==0){	
+           IOCLR0=1<<LED1;
+           lcd_string("LOGOUT");
+		   }*/
+
+}
+
  }
-}
-
-
+ }
